@@ -12,6 +12,9 @@ import (
 //go:embed alphabet_img/*.png
 var alphabetFS embed.FS
 
+//go:embed alphabet_img_upper/*.png
+var alphabetFSUpper embed.FS
+
 var charImageMap map[rune]image.Image
 var charBaselineMap map[rune]float64
 var charSpacing int
@@ -22,6 +25,7 @@ func init() {
 	charImageMap = make(map[rune]image.Image)
 	charBaselineMap = make(map[rune]float64)
 	var iWidth int
+	// Load lowercase images
 	for c := 'a'; c <= 'z'; c++ {
 		filename := "alphabet_img/" + string(c) + ".png"
 		data, err := alphabetFS.ReadFile(filename)
@@ -42,6 +46,20 @@ func init() {
 			charBaselineMap[c] = 1.0
 		}
 	}
+	// Load uppercase images
+	for c := 'A'; c <= 'Z'; c++ {
+		filename := "alphabet_img_upper/" + string(c) + ".png"
+		data, err := alphabetFSUpper.ReadFile(filename)
+		if err != nil {
+			continue
+		}
+		img, err := png.Decode(bytes.NewReader(data))
+		if err != nil {
+			continue
+		}
+		charImageMap[c] = img
+		charBaselineMap[c] = 1.0 // always 1.0 for uppercase
+	}
 	if iWidth == 0 {
 		iWidth = 8 // fallback default if 'i' missing
 	}
@@ -51,7 +69,6 @@ func init() {
 }
 
 func GenerateWordImage(word string) image.Image {
-	word = strings.ToLower(word)
 	var charImages []image.Image
 	var baselines []float64
 	var aboveBaselines []int
@@ -67,7 +84,8 @@ func GenerateWordImage(word string) image.Image {
 			var ok bool
 			img, ok = charImageMap[c]
 			if !ok {
-				continue // skip missing/non-alphabet chars
+				// insert a space for missing/non-alphabet chars
+				img = spaceImage
 			}
 			baseline = charBaselineMap[c]
 		}

@@ -7,7 +7,7 @@ import (
 )
 
 func TestGenerateWordImage(t *testing.T) {
-	word := "haha hehe pipi"
+	word := "Tung Tham pípi"
 	img := GenerateWordImage(word)
 	if img == nil {
 		t.Fatalf("GenerateWordImage returned nil for word '%s'", word)
